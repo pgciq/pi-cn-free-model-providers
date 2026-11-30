@@ -4,6 +4,8 @@ DeepSeek-V4-Flash-Vision-Exp
 DeepSeek-V4.1-Flash
 GLM-5.3-Flash
 Gemma-4-31B-IT
+Hy4-flash
+Inkling-2-Mini
 MiMo-V2.6-Flash
 MinerU2.5-Pro
 MiniCPM-V-4.7-1B
