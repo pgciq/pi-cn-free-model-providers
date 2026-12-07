@@ -13,5 +13,6 @@ agnes-image-25-flash
 agnes-sys1-10
 agnes-video-25
 agnes-video-25-flash
+agnes-video-30-preview
 agnes-video-v20
 agnes-video-v25
