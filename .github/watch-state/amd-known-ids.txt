@@ -15,5 +15,6 @@ MiniCPM5-2B
 OmniVoice
 Qwen3.8-27B
 Qwen3.8-Flash-Next
+Qwen4-35B-A3B
 d3
 d3-flash
