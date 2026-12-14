@@ -8,6 +8,7 @@ kimi-k3
 sensenova-6.7-flash-lite
 sensenova-6.8-flash
 sensenova-6.8-flash-lite
+sensenova-6.9-flash
 sensenova-u1-fast
 sensenova-u1.5-fast
 sensenova-u1.5-lite
