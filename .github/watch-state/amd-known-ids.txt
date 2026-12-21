@@ -13,6 +13,7 @@ MiniCPM-V-4.7-35B-A3B
 MiniCPM5-1B
 MiniCPM5-2B
 OmniVoice
+Qwen3-Embedding-8B
 Qwen3.8-27B
 Qwen3.8-Flash-Next
 Qwen4-35B-A3B
