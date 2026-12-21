@@ -9,5 +9,6 @@ moonshotai/kimi-k3
 moonshotai/kimi-k3.1-pro
 openai/gpt-oss-120b
 openai/gpt-oss-20b
+qwen/qwen4-35b-a3b
 stepfun-ai/step-3.7-flash
 stepfun-ai/step-5-preview
