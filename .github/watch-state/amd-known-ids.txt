@@ -5,6 +5,7 @@ DeepSeek-V4.1-Flash
 GLM-5.3-Flash
 Gemma-4-31B-IT
 Hy4-flash
+Hy4.1-flash
 Inkling-2-Mini
 MiMo-V2.6-Flash
 MinerU2.5-Pro
@@ -12,10 +13,12 @@ MiniCPM-V-4.7-1B
 MiniCPM-V-4.7-35B-A3B
 MiniCPM5-1B
 MiniCPM5-2B
+Muse-Glimmer-1.5-30B
 OmniVoice
 Qwen3-Embedding-8B
 Qwen3.8-27B
 Qwen3.8-Flash-Next
 Qwen4-35B-A3B
+ROCm-Handbook-27B
 d3
 d3-flash
