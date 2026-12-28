@@ -45,8 +45,22 @@ test("AMD catalog models carry non-zero catalog prices", () => {
   }
 });
 
-test("Agnes Image 2.5 Flash is not listed without verified pricing", () => {
-  assert.doesNotMatch(source, /id:\s*["']agnes-image-2\.5-flash["']/);
+test("Agnes Image 2.5 Flash uses the native image-generation model registration", () => {
+  assert.match(source, /id:\s*["']agnes-image-2\.5-flash["'][\s\S]*?opencodeImageModel:\s*true/);
+  assert.doesNotMatch(source, /id:\s*["']agnes-image-2\.1-flash["']/);
+});
+
+test("Cloudflare catalog excludes models reported missing from the official directory", () => {
+  const match = source.match(/const CLOUDFLARE_MODELS = \[([\s\S]*?)\n\];/);
+  assert.ok(match, "expected Cloudflare model catalog");
+  assert.doesNotMatch(match[1], /qwen3-30b-a3b-fp8|deepseek-r1-distill-qwen-32b/);
+});
+
+test("SenseNova catalog updates include GLM-5.3 but not unverified Kimi K3", () => {
+  const match = source.match(/const SENSENOVA_MODELS = \[([\s\S]*?)\n\];/);
+  assert.ok(match, "expected SenseNova model catalog");
+  assert.match(match[1], /id:\s*["']glm-5\.3["']/);
+  assert.doesNotMatch(match[1], /id:\s*["']kimi-k3["']/);
 });
 
 test("extension passes Node syntax validation", () => {

@@ -3,8 +3,8 @@ name: agnes-model-watch
 # Agnes AI 的失效模式与检测通道（2026-08 实测确认）：
 #   1) /v1/models 需要鉴权（匿名 401），无 key 用户运行时 filterToLive 失效；
 #   2) Flash 系为"限时免费"，最大风险是静默转付费 —— 运行时与目录比对均无法感知；
-#   3) 官方文档站提供匿名 Markdown 原文（Mintlify .md 后缀），单模型页的
-#      「限制与价格」表格含「标准价格 / 当前价格」两列，免费时当前价格为 $0。
+#   3) 官方 wiki 提供匿名 Markdown 原文（Mintlify .md 后缀）；不同模型页的
+#      价格结构不同，Flash 免费状态需读取当前价格或明确的限时试用价。
 # 本 watcher 四层检测（全部匿名，无需密钥）：
 #   a) 在册模型文档缺失 = 疑似下线/改名（slug 为 ID 去点号；服务端偶发回退
 #      SPA 页面，以 <!DOCTYPE html 识别并重试一次）；
@@ -50,7 +50,7 @@ jobs:
             ok=""
             for attempt in 1 2; do
               curl -s -m 40 -L -H "User-Agent: Mozilla/5.0" \
-                "https://www.agnes-ai.com/zh-Hans/docs/${slug}.md" -o /tmp/doc.md
+                "https://wiki.agnes-ai.com/en/docs/${slug}.md" -o /tmp/doc.md
               if [ -s /tmp/doc.md ] && ! head -c 200 /tmp/doc.md | grep -q "<!DOCTYPE html"; then
                 ok=1
                 break
@@ -61,7 +61,7 @@ jobs:
               printf '%s\t文档页缺失（疑似下线或改名）\n' "$id" >> /tmp/anomalies.txt
               continue
             fi
-            new_fp=$(grep -E '上下文窗口|最大输出|标准价格|当前价格' /tmp/doc.md \
+            new_fp=$(grep -Ei '上下文窗口|最大输出|标准价格|当前价格|Context window|Max output|List price|Angel User Trial Price' /tmp/doc.md \
               | sed 's/[[:space:]]*//g' | sort | sha256sum | cut -d' ' -f1 || echo '')
             old_fp=$(grep -m1 "^${id} " /tmp/fp_base.txt 2>/dev/null | awk '{print $2}' || echo '')
             echo "$id $new_fp" >> /tmp/fp_new.txt
@@ -79,12 +79,15 @@ jobs:
                     echo "$id -> OK（当前价格 \$0，免费有效）"
                   fi
                 else
-                  # Image/video models use <Card title="当前价格"> text format, not table rows.
-                  # Look for \$0 or 免费 in the price card content.
+                  # Image/video docs may document a trial separately from list price.
+                  # Agnes Image 2.5 uses an "Angel User Trial Price" card and a pricing
+                  # table; it does not have a "Current Price" card.
+                  trial_price=$(grep -A100 '^## Pricing' /tmp/doc.md \
+                    | grep -A8 'Angel User Trial Price' || true)
                   card_price=$(grep -A1 'Card title="当前价格"' /tmp/doc.md \
                     | tail -1 | sed 's/[[:space:]]*//g')
-                  if echo "$card_price" | grep -qE '\$0|免费'; then
-                    echo "$id -> OK（Card 当前价格含 \$0/免费，免费有效）"
+                  if echo "$trial_price" | grep -q '\$0' || echo "$card_price" | grep -qE '\$0|免费|free'; then
+                    echo "$id -> OK（文档标示试用价/当前价为 \$0，免费有效）"
                   else
                     printf '%s\t价格表缺失（文档结构变更，请人工核验）\n' "$id" >> /tmp/anomalies.txt
                   fi
@@ -150,15 +153,8 @@ jobs:
           if [ -n "$old_date" ] && [ "$new_date" != "$old_date" ]; then
             printf '_tokenplan\t配额文档生效日期变更：%s -> %s\n' "$old_date" "$new_date" >> /tmp/anomalies.txt
           fi
-          while IFS= read -r id; do
-            [ -z "$id" ] && continue
-            case "$id" in
-              *flash*)
-                grep -q -- "$id" /tmp/tokenplan.md || \
-                  printf '%s\t已从 Token Plan 配额文档消失\n' "$id" >> /tmp/anomalies.txt
-                ;;
-            esac
-          done < /tmp/curated.txt
+          # Token Plan quota tables only list models included in specific plans;
+          # omission is not evidence that the model is offline or no longer free.
           grep -v '^_tokenplan_date ' .github/watch-state/agnes-fingerprints.txt > /tmp/fp_keep.txt 2>/dev/null || : 
           printf '_tokenplan_date %s\n' "$new_date" >> /tmp/fp_keep.txt
           sort /tmp/fp_keep.txt > .github/watch-state/agnes-fingerprints.txt

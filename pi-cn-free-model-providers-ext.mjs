@@ -1313,16 +1313,6 @@ const CLOUDFLARE_MODELS = [
     maxTokens: 8192,
   },
   {
-    id: "@cf/qwen/qwen3-30b-a3b-fp8",
-    name: "Qwen3 30B A3B (via Cloudflare)",
-    api: "openai-completions",
-    reasoning: true,
-    input: ["text"],
-    cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
-    contextWindow: 32768,
-    maxTokens: 8192,
-  },
-  {
     id: "@cf/qwen/qwen2.5-coder-32b-instruct",
     name: "Qwen2.5 Coder 32B (via Cloudflare)",
     api: "openai-completions",
@@ -1350,16 +1340,6 @@ const CLOUDFLARE_MODELS = [
     input: ["text"],
     cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
     contextWindow: 131072,
-    maxTokens: 65536,
-  },
-  {
-    id: "@cf/deepseek-ai/deepseek-r1-distill-qwen-32b",
-    name: "DeepSeek R1 Distill Qwen 32B (via Cloudflare)",
-    api: "openai-completions",
-    reasoning: true,
-    input: ["text"],
-    cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
-    contextWindow: 80000,
     maxTokens: 65536,
   },
   {
