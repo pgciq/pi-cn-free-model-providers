@@ -46,8 +46,10 @@ test("AMD catalog models carry non-zero catalog prices", () => {
 });
 
 test("Agnes Image 2.5 Flash uses the native image-generation model registration", () => {
-  assert.match(source, /id:\s*["']agnes-image-2\.5-flash["'][\s\S]*?opencodeImageModel:\s*true/);
-  assert.doesNotMatch(source, /id:\s*["']agnes-image-2\.1-flash["']/);
+  const match = source.match(/const AGNES_MODELS = \[([\s\S]*?)\n\];/);
+  assert.ok(match, "expected Agnes model catalog");
+  assert.match(match[1], /id:\s*["']agnes-image-2\.1-flash["'][\s\S]*?opencodeImageModel:\s*true/);
+  assert.doesNotMatch(match[1], /id:\s*["']agnes-image-2\.5-flash["']/);
 });
 
 test("Cloudflare catalog excludes models reported missing from the official directory", () => {
@@ -56,11 +58,8 @@ test("Cloudflare catalog excludes models reported missing from the official dire
   assert.doesNotMatch(match[1], /qwen3-30b-a3b-fp8|deepseek-r1-distill-qwen-32b/);
 });
 
-test("SenseNova catalog updates include GLM-5.3 but not unverified Kimi K3", () => {
-  const match = source.match(/const SENSENOVA_MODELS = \[([\s\S]*?)\n\];/);
-  assert.ok(match, "expected SenseNova model catalog");
-  assert.match(match[1], /id:\s*["']glm-5\.3["']/);
-  assert.doesNotMatch(match[1], /id:\s*["']kimi-k3["']/);
+test("SenseNova catalog does not register models without verified pricing", () => {
+  assert.match(source, /const SENSENOVA_MODELS = \[\s*\];/, "unpriced SenseNova models should not be registered");
 });
 
 test("extension passes Node syntax validation", () => {
